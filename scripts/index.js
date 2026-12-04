@@ -1,91 +1,26 @@
 import Card from "./Card.js";
 import FormValidator from "./FormValidator.js";
-import { openModal, closeModal, handleOverlayClick } from "./utils.js";
+import Section from "./Section.js";
+import PopupWithImage from "./PopupWithImage.js";
+import PopupWithForm from "./PopupWithForm.js";
+import UserInfo from "./UserInfo.js";
+import {
+  initialCards,
+  validationConfig,
+  selectors,
+} from "./constants.js";
 
-// List of objects for the cards (title and image URL)
-const initialCards = [
-  {
-    name: "Valle de Yosemite",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_yosemite.jpg",
-  },
-  {
-    name: "Lago Louise",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_lake-louise.jpg",
-  },
-  {
-    name: "Montañas Calvas",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_bald-mountains.jpg",
-  },
-  {
-    name: "Latemar",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_latemar.jpg",
-  },
-  {
-    name: "Parque Nacional de la Vanoise",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_vanoise.jpg",
-  },
-  {
-    name: "Lago di Braies",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_lago.jpg",
-  },
-];
+// Buttons that open the popups
+const editProfileButton = document.querySelector(".profile__edit-button");
+const addCardButton = document.querySelector(".profile__add-button");
 
-// Show the names of the initial cards in the console
-//initialCards.forEach(function (card) {
-//  console.log(card.name);
-//});
-
-// Constants for edit profile section:
-const editProfileBtn = document.querySelector(".profile__edit-button");
-const editProfileModal = document.querySelector("#edit-popup");
-const editProfileCloseBtn = editProfileModal.querySelector(".popup__close");
-
-// Constants for profile form:
-//  Inputs inside the edit profile modal
-const editProfileNameInput = editProfileModal.querySelector(
-  ".popup__input_type_name",
-);
-const editProfileDescriptionInput = editProfileModal.querySelector(
+// Forms and profile inputs
+const profileForm = document.querySelector("#edit-profile-form");
+const cardForm = document.querySelector("#new-card-form");
+const profileNameInput = profileForm.querySelector(".popup__input_type_name");
+const profileJobInput = profileForm.querySelector(
   ".popup__input_type_description",
 );
-
-//  Profile info on the page
-const profileName = document.querySelector(".profile__title");
-const profileDescription = document.querySelector(".profile__description");
-
-// Constants for submit profile section:
-const profileForm = document.querySelector("#edit-profile-form");
-
-// Card container
-const cardContainerGlobal = document.querySelector(".cards__list");
-
-// Constants for add card section:
-const addCardBtn = document.querySelector(".profile__add-button");
-const addCardModal = document.querySelector("#new-card-popup");
-const addCardCloseBtn = addCardModal.querySelector(".popup__close");
-
-// Constants for image preview modal
-const imageModal = document.querySelector("#image-popup");
-const imageModalImg = imageModal.querySelector(".popup__image");
-const imageModalCaption = imageModal.querySelector(".popup__caption");
-const imageModalCloseBtn = imageModal.querySelector(".popup__close");
-
-// Constants for submit profile section:
-const cardForm = document.querySelector("#new-card-form");
-
-//  Inputs inside the add card modal
-const addCardNameInput = addCardModal.querySelector(
-  ".popup__input_type_card-name",
-);
-const addCardLinkInput = addCardModal.querySelector(".popup__input_type_url");
-
-// Validation settings (selectors and classes used by FormValidator)
-const validationConfig = {
-  inputSelector: ".popup__input",
-  submitButtonSelector: ".popup__button",
-  inputErrorClass: "popup__input_type_error",
-  errorClass: "popup__input-error_active",
-};
 
 // One validator for each form
 const profileFormValidator = new FormValidator(validationConfig, profileForm);
@@ -94,89 +29,66 @@ profileFormValidator.setEventListeners();
 const cardFormValidator = new FormValidator(validationConfig, cardForm);
 cardFormValidator.setEventListeners();
 
-// Function to fill the profile form
-function fillProfileForm() {
-  editProfileNameInput.value = profileName.textContent;
-  editProfileDescriptionInput.value = profileDescription.textContent;
-}
-
-// Function to handle opening the edit profile modal
-function handleOpenEditModal() {
-  fillProfileForm();
-  profileFormValidator.resetValidation();
-  openModal(editProfileModal);
-}
-
-// Function to handle profile form submission
-function handleProfileFormSubmit(evt) {
-  evt.preventDefault(); // Prevent default form submission behavior
-
-  profileName.textContent = editProfileNameInput.value;
-  profileDescription.textContent = editProfileDescriptionInput.value;
-
-  closeModal(editProfileModal);
-}
-
-// Event listeners for edit profile modal
-editProfileBtn.addEventListener("click", handleOpenEditModal); // This function doesn't need to be wrapped in an anonymous function because it doesn't require any arguments
-editProfileCloseBtn.addEventListener("click", () => {
-  closeModal(editProfileModal);
-});
-profileForm.addEventListener("submit", handleProfileFormSubmit);
-
-// Function to open the image preview modal (passed to each Card)
-function handleImageClick(name, link) {
-  imageModalImg.src = link;
-  imageModalImg.alt = name;
-  imageModalCaption.textContent = name;
-  openModal(imageModal);
-}
-
-// Function to render a card in the container
-function renderCard(name, link, cardContainer) {
-  const card = new Card({ name, link }, "#card-template", handleImageClick);
-  cardContainer.prepend(card.generateCard());
-}
-
-// Render initial cards
-initialCards.forEach((card) => {
-  renderCard(card.name, card.link, cardContainerGlobal);
+// User info on the page
+const userInfo = new UserInfo({
+  nameSelector: selectors.profileName,
+  jobSelector: selectors.profileJob,
 });
 
-// Function to handle the opening of the add card modal
-function handleOpenAddCardModal() {
-  // reset the form fields so the placeholder text ("Título", "Enlace a la imagen")
-  // is visible each time the popup opens
-  addCardNameInput.value = "";
-  addCardLinkInput.value = "";
-  cardFormValidator.resetValidation();
-  openModal(addCardModal);
+// Image popup
+const imagePopup = new PopupWithImage(selectors.imagePopup);
+imagePopup.setEventListeners();
+
+// Create a card element (used for initial and new cards)
+function createCard(data) {
+  const card = new Card(data, selectors.cardTemplate, (name, link) => {
+    imagePopup.open(name, link);
+  });
+  return card.generateCard();
 }
 
-// Function to handle add card form submission
-function handleCardFormSubmit(evt) {
-  evt.preventDefault(); // Prevent default form submission behavior
-  renderCard(
-    addCardNameInput.value,
-    addCardLinkInput.value,
-    cardContainerGlobal,
+// Section that renders the cards
+const cardsSection = new Section(
+  {
+    items: initialCards,
+    renderer: (item) => {
+      cardsSection.addItem(createCard(item));
+    },
+  },
+  selectors.cardsList,
+);
+cardsSection.renderItems();
+
+// Profile popup: update the user info on submit
+const profilePopup = new PopupWithForm(selectors.profilePopup, (inputValues) => {
+  userInfo.setUserInfo({
+    name: inputValues.name,
+    job: inputValues.description,
+  });
+  profilePopup.close();
+});
+profilePopup.setEventListeners();
+
+// New card popup: add the card on submit
+const cardPopup = new PopupWithForm(selectors.cardPopup, (inputValues) => {
+  cardsSection.addItem(
+    createCard({ name: inputValues["place-name"], link: inputValues.link }),
   );
-  closeModal(addCardModal);
-}
-
-// Event listeners for add card modal
-addCardBtn.addEventListener("click", handleOpenAddCardModal);
-addCardCloseBtn.addEventListener("click", () => {
-  closeModal(addCardModal);
+  cardPopup.close();
 });
-cardForm.addEventListener("submit", handleCardFormSubmit);
+cardPopup.setEventListeners();
 
-// close button for image modal
-imageModalCloseBtn.addEventListener("click", () => {
-  closeModal(imageModal);
+// Open the profile popup with the current user info
+editProfileButton.addEventListener("click", () => {
+  const { name, job } = userInfo.getUserInfo();
+  profileNameInput.value = name;
+  profileJobInput.value = job;
+  profileFormValidator.resetValidation();
+  profilePopup.open();
 });
 
-// Close modals when clicking on the overlay
-[editProfileModal, addCardModal, imageModal].forEach((modal) => {
-  modal.addEventListener("click", handleOverlayClick);
+// Open the new card popup with a clean form
+addCardButton.addEventListener("click", () => {
+  cardFormValidator.resetValidation();
+  cardPopup.open();
 });
