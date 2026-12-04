@@ -1,10 +1,10 @@
 // Card class: creates a card with title and image from a template
 export default class Card {
-  constructor(data, templateSelector, handleImageClick) {
+  constructor(data, templateSelector, handleCardClick) {
     this._name = data.name || "Sin título";
     this._link = data.link || "./images/placeholder.jpg";
     this._templateSelector = templateSelector;
-    this._handleImageClick = handleImageClick; // Opens the image modal (comes from index.js)
+    this._handleCardClick = handleCardClick; // Opens the image popup (comes from index.js)
   }
 
   // Clone the card element from the template
@@ -35,7 +35,7 @@ export default class Card {
       this._handleDeleteClick();
     });
     this._image.addEventListener("click", () => {
-      this._handleImageClick(this._name, this._link);
+      this._handleCardClick(this._name, this._link);
     });
   }
 
