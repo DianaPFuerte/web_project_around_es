@@ -24,6 +24,8 @@ Throughout this project, I practiced and reinforced skills related to:
 - HTML templates for dynamic content generation.
 - Object-Oriented Programming with ES6 classes (`Card` and `FormValidator`).
 - Code organization with JavaScript modules (`import` / `export`).
+- Loosely coupled classes: `Section`, `Popup`, `PopupWithImage`, `PopupWithForm` and `UserInfo`, connected through callbacks in `index.js`.
+- Class inheritance with `extends` and `super`.
 - Modal (Popup) implementation.
 - Version control with Git and GitHub.
 - Application deployment using GitHub Pages.
@@ -127,11 +129,26 @@ Potential future enhancements include:
 
 ---
 
+## 📁 Project Structure
+
+```
+src/
+  index.html
+  blocks/        → BEM block styles
+  components/    → one class per file (Card, FormValidator, Section, Popup, PopupWithImage, PopupWithForm, UserInfo)
+  images/
+  pages/         → index.css and index.js (creates the instances and connects them)
+  utils/         → constants (initial cards, validation settings, selectors)
+  vendor/        → normalize.css and fonts
+```
+
+---
+
 ## 🌐 Live Demo
 
 Project deployed with GitHub Pages:
 
-🔗 https://dianapfuerte.github.io/web_project_around_es/
+🔗 https://dianapfuerte.github.io/web_project_around_es/src/
 
 ---
 
